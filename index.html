@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Business Card" />
+  <meta name="apple-mobile-web-app-title" content="Get Pro Card" />
   <link rel="manifest" href="manifest.json" />
   <title>Apolo Arellano — Get Pro Landscaping</title>
   <meta name="description" content="Apolo Arellano — Estimator at Get Pro Landscaping. Contact: apolo@getprolandscaping.net | 408-421-0653" />
@@ -171,6 +171,37 @@
         console.warn('QR not found: expected "qr_code_main.png" in same folder as index.html');
       }
     });
+  </script>
+  <script>
+    // Auto-update: when the card is opened or brought back to the screen
+    // (including from a Home Screen icon), ask GitHub if there's a newer version
+    // and reload if so. Compares GitHub's "Last-Modified" time with this copy's.
+    (function () {
+      var lastCheck = 0;
+      function check() {
+        var now = Date.now();
+        if (now - lastCheck < 30000) return; // at most every 30 seconds
+        lastCheck = now;
+        var url = location.pathname;
+        fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (res) {
+          var server = Date.parse(res.headers.get('last-modified') || '');
+          var mine = Date.parse(document.lastModified);
+          if (!server || !mine || server <= mine + 1000) return;
+          // Only try once per new version, so a stubborn cache can't cause a reload loop.
+          var key = 'card-reloaded-for';
+          try {
+            if (sessionStorage.getItem(key) === String(server)) return;
+            sessionStorage.setItem(key, String(server));
+          } catch (e) {}
+          // Refresh the phone's saved copy, then show it.
+          fetch(url, { cache: 'reload' }).finally(function () { location.reload(); });
+        }).catch(function () {}); // offline: keep showing the saved card
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') check();
+      });
+      window.addEventListener('pageshow', check);
+    })();
   </script>
 </body>
 </html>
